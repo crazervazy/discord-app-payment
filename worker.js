@@ -79,6 +79,11 @@ async function registerCommands(env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/" && request.method === "GET") {
+  return new Response("Discord Payment Bot is running!", {
+    status: 200
+  });
+}
 
     if (url.pathname === "/register") {
       if (!env.SETUP_SECRET ||
