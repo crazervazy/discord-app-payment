@@ -1,0 +1,146 @@
+
+const ADDRESSES = {
+  usdtpoly: {
+    label: "USDT POLYGON",
+    address: "0x408cb553DbEDDE4A1E0cdd60dc279bF8227F873E"
+  },
+  ltc: {
+    label: "LITECOIN",
+    address: "ltc1qhqspa96me4gtgxjf2mujgr79s5e3pq5k9axzx3"
+  },
+  usdtbep20: {
+    label: "USDT BEP20",
+    address: "0x408cb553DbEDDE4A1E0cdd60dc279bF8227F873E"
+  }
+};
+
+const UPI_ID = "lavish122@fam";
+
+const commands = [
+  { name: "usdtpoly", description: "Show Polygon USDT address and QR", integration_types: [1], contexts: [0, 2] },
+  { name: "ltc", description: "Show Litecoin address and QR", integration_types: [1], contexts: [0, 2] },
+  { name: "usdtbep20", description: "Show BEP20 USDT address and QR", integration_types: [1], contexts: [0, 2] },
+  { name: "qr", description: "Show UPI ID", integration_types: [1], contexts: [0, 2] }
+];
+
+function hexToBytes(hex) {
+  return new Uint8Array(hex.match(/.{2}/g).map(x => parseInt(x, 16)));
+}
+
+async function verify(request, publicKey) {
+  const signature = request.headers.get("X-Signature-Ed25519");
+  const timestamp = request.headers.get("X-Signature-Timestamp");
+
+  if (!signature || !timestamp) return false;
+
+  try {
+    const key = await crypto.subtle.importKey(
+      "raw",
+      hexToBytes(publicKey),
+      { name: "Ed25519" },
+      false,
+      ["verify"]
+    );
+
+    const body = await request.clone().text();
+    return await crypto.subtle.verify(
+      "Ed25519",
+      key,
+      hexToBytes(signature),
+      new TextEncoder().encode(timestamp + body)
+    );
+  } catch {
+    return false;
+  }
+}
+
+function response(data) {
+  return new Response(JSON.stringify(data), {
+    headers: { "Content-Type": "application/json" }
+  });
+}
+
+async function registerCommands(env) {
+  const result = await fetch(
+    `https://discord.com/api/v10/applications/${env.DISCORD_APPLICATION_ID}/commands`,
+    {
+      method: "PUT",
+      headers: {
+        Authorization: `Bot ${env.DISCORD_TOKEN}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(commands)
+    }
+  );
+
+  return result;
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+
+    if (url.pathname === "/register") {
+      if (!env.SETUP_SECRET ||
+          request.headers.get("Authorization") !== `Bearer ${env.SETUP_SECRET}`) {
+        return new Response("Unauthorized", { status: 401 });
+      }
+
+      const result = await registerCommands(env);
+      return new Response(await result.text(), { status: result.status });
+    }
+
+    if (url.pathname !== "/discord" || request.method !== "POST") {
+      return new Response("Not found", { status: 404 });
+    }
+
+    if (!await verify(request, env.DISCORD_PUBLIC_KEY)) {
+      return new Response("Invalid signature", { status: 401 });
+    }
+
+    const interaction = await request.json();
+
+    if (interaction.type === 1) {
+      return response({ type: 1 });
+    }
+
+    if (interaction.type !== 2) {
+      return response({ type: 4, data: { content: "Unsupported command." } });
+    }
+
+    const name = interaction.data.name;
+
+    if (name === "qr") {
+      return response({
+        type: 4,
+        data: {
+          content: `lavish122@fam`
+        }
+      });
+    }
+
+    const wallet = ADDRESSES[name];
+
+    if (!wallet) {
+      return response({
+        type: 4,
+        data: { content: "Unknown command." }
+      });
+    }
+
+    const qrUrl =
+      "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=" +
+      encodeURIComponent(wallet.address);
+
+    return response({
+      type: 4,
+      data: {
+        embeds: [{
+          title: wallet.label,
+          description: wallet.address,
+          image: { url: qrUrl }
+        }]
+      }
+    });
+  }
+};
