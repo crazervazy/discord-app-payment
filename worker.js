@@ -123,7 +123,7 @@ export default {
       embeds: [{
         title: "UPI Payment QR",
         image: {
-          url: "https://github.com/crazervazy/discord-app-payment/blob/60c40df9a6293f863a830069444814aa215dc06a/upi.png.png"
+          url: "https://raw.githubusercontent.com/crazervazy/discord-payment-app/main/qr/upi.png.png"
         }
       }]
     }
