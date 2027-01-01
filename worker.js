@@ -16,11 +16,18 @@ const ADDRESSES = {
 
 const UPI_ID = "lavish122@fam";
 
+const QR_IMAGES = {
+  usdtpoly: "https://raw.githubusercontent.com/crazervazy/discord-payment-app/main/qr/Usdtpol.png",
+  usdtbep20: "https://raw.githubusercontent.com/crazervazy/discord-payment-app/main/qr/Usdtbep20.png",
+  ltc: "https://raw.githubusercontent.com/crazervazy/discord-payment-app/main/qr/Ltc.png",
+  qr: "https://raw.githubusercontent.com/crazervazy/discord-payment-app/main/qr/Upi.png"
+};
+
 const commands = [
   { name: "usdtpoly", description: "Show Polygon USDT address and QR", integration_types: [0], contexts: [0] },
   { name: "ltc", description: "Show Litecoin address and QR", integration_types: [0], contexts: [0] },
   { name: "usdtbep20", description: "Show BEP20 USDT address and QR", integration_types: [0], contexts: [0] },
-  { name: "qr", description: "Show UPI ID", integration_types: [0], contexts: [0] }
+  { name: "qr", description: "Show UPI ID and QR", integration_types: [0], contexts: [0] }
 ];
 
 function hexToBytes(hex) {
@@ -43,6 +50,7 @@ async function verify(request, publicKey) {
     );
 
     const body = await request.clone().text();
+
     return await crypto.subtle.verify(
       "Ed25519",
       key,
@@ -61,7 +69,7 @@ function response(data) {
 }
 
 async function registerCommands(env) {
-  const result = await fetch(
+  return await fetch(
     `https://discord.com/api/v10/applications/${env.DISCORD_APPLICATION_ID}/commands`,
     {
       method: "PUT",
@@ -72,27 +80,30 @@ async function registerCommands(env) {
       body: JSON.stringify(commands)
     }
   );
-
-  return result;
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+
     if (url.pathname === "/" && request.method === "GET") {
-  return new Response("Discord Payment Bot is running!", {
-    status: 200
-  });
-}
+      return new Response("Discord Payment Bot is running!", {
+        status: 200
+      });
+    }
 
     if (url.pathname === "/register") {
-      if (!env.SETUP_SECRET ||
-          request.headers.get("Authorization") !== `Bearer ${env.SETUP_SECRET}`) {
+      if (
+        !env.SETUP_SECRET ||
+        request.headers.get("Authorization") !== `Bearer ${env.SETUP_SECRET}`
+      ) {
         return new Response("Unauthorized", { status: 401 });
       }
 
       const result = await registerCommands(env);
-      return new Response(await result.text(), { status: result.status });
+      return new Response(await result.text(), {
+        status: result.status
+      });
     }
 
     if (url.pathname !== "/discord" || request.method !== "POST") {
@@ -110,37 +121,38 @@ export default {
     }
 
     if (interaction.type !== 2) {
-      return response({ type: 4, data: { content: "Unsupported command." } });
+      return response({
+        type: 4,
+        data: { content: "Unsupported command." }
+      });
     }
 
     const name = interaction.data.name;
 
-  if (name === "qr") {
-  return response({
-    type: 4,
-    data: {
-      content: "UPI ID: lavish122@fam",
-      embeds: [{
-        title: "UPI Payment QR",
-        image: {
-          url: "https://raw.githubusercontent.com/crazervazy/discord-payment-app/main/qr/upi.png.png"
+    if (name === "qr") {
+      return response({
+        type: 4,
+        data: {
+          content: `UPI ID: ${UPI_ID}`,
+          embeds: [{
+            title: "UPI Payment QR",
+            image: {
+              url: QR_IMAGES.qr
+            }
+          }]
         }
-      }]
+      });
     }
-  });
-}
-    const wallet = ADDRESSES[name];
 
-    if (!wallet) {
+    const wallet = ADDRESSES[name];
+    const qrUrl = QR_IMAGES[name];
+
+    if (!wallet || !qrUrl) {
       return response({
         type: 4,
         data: { content: "Unknown command." }
       });
     }
-
-    const qrUrl =
-      "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=" +
-      encodeURIComponent(wallet.address);
 
     return response({
       type: 4,
@@ -148,7 +160,9 @@ export default {
         embeds: [{
           title: wallet.label,
           description: wallet.address,
-          image: { url: qrUrl }
+          image: {
+            url: qrUrl
+          }
         }]
       }
     });
