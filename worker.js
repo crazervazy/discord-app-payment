@@ -115,15 +115,20 @@ export default {
 
     const name = interaction.data.name;
 
-    if (name === "qr") {
-      return response({
-        type: 4,
-        data: {
-          content: `lavish122@fam`
+  if (name === "qr") {
+  return response({
+    type: 4,
+    data: {
+      content: "UPI ID: lavish122@fam",
+      embeds: [{
+        title: "UPI Payment QR",
+        image: {
+          url: "https://github.com/crazervazy/discord-app-payment/blob/60c40df9a6293f863a830069444814aa215dc06a/upi.png.png"
         }
-      });
+      }]
     }
-
+  });
+}
     const wallet = ADDRESSES[name];
 
     if (!wallet) {
