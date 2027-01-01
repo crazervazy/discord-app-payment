@@ -17,10 +17,10 @@ const ADDRESSES = {
 const UPI_ID = "lavish122@fam";
 
 const commands = [
-  { name: "usdtpoly", description: "Show Polygon USDT address and QR", integration_types: [1], contexts: [0, 2] },
-  { name: "ltc", description: "Show Litecoin address and QR", integration_types: [1], contexts: [0, 2] },
-  { name: "usdtbep20", description: "Show BEP20 USDT address and QR", integration_types: [1], contexts: [0, 2] },
-  { name: "qr", description: "Show UPI ID", integration_types: [1], contexts: [0, 2] }
+  { name: "usdtpoly", description: "Show Polygon USDT address and QR", integration_types: [0], contexts: [0] },
+  { name: "ltc", description: "Show Litecoin address and QR", integration_types: [0], contexts: [0] },
+  { name: "usdtbep20", description: "Show BEP20 USDT address and QR", integration_types: [0], contexts: [0] },
+  { name: "qr", description: "Show UPI ID", integration_types: [0], contexts: [0] }
 ];
 
 function hexToBytes(hex) {
