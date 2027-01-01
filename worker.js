@@ -101,6 +101,7 @@ export default {
       }
 
       const result = await registerCommands(env);
+
       return new Response(await result.text(), {
         status: result.status
       });
@@ -129,13 +130,14 @@ export default {
 
     const name = interaction.data.name;
 
+    // UPI PAYMENT QR
     if (name === "qr") {
       return response({
         type: 4,
         data: {
-          content: `UPI ID: ${UPI_ID}`,
+          content: `**UPI PAYMENT**\nUPI ID: \`${UPI_ID}\``,
           embeds: [{
-            title: "UPI Payment QR",
+            title: "SCAN TO PAY - UPI",
             image: {
               url: QR_IMAGES.qr
             }
@@ -144,25 +146,33 @@ export default {
       });
     }
 
+    // CRYPTO PAYMENT QR
     const wallet = ADDRESSES[name];
     const qrUrl = QR_IMAGES[name];
 
     if (!wallet || !qrUrl) {
       return response({
         type: 4,
-        data: { content: "Unknown command." }
+        data: {
+          content: "Unknown command."
+        }
       });
     }
 
     return response({
-  type: 4,
-  data: {
-    content: `**${wallet.label}**\n\`\`\`\n${wallet.address}\n\`\`\``,
-    embeds: [{
-      title: `${wallet.label} PAYMENT QR`,
-      image: {
-        url: qrUrl
+      type: 4,
+      data: {
+        content:
+          `**${wallet.label}**\n` +
+          `Copy wallet address:\n` +
+          `\`\`\`\n${wallet.address}\n\`\`\``,
+        embeds: [{
+          title: `SCAN TO PAY - ${wallet.label}`,
+          image: {
+            url: qrUrl
+          }
+        }]
       }
-    }]
+    });
   }
-});
+};
