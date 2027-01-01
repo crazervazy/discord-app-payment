@@ -17,10 +17,10 @@ const ADDRESSES = {
 const UPI_ID = "lavish122@fam";
 
 const QR_IMAGES = {
-  usdtpoly: "https://raw.githubusercontent.com/crazervazy/discord-payment-app/main/qr/Usdtpol.png.jpg",
-  usdtbep20: "https://raw.githubusercontent.com/crazervazy/discord-payment-app/main/qr/Usdtbep20.png.jpg",
-  ltc: "https://raw.githubusercontent.com/crazervazy/discord-payment-app/main/qr/Ltc.png.jpg",
-  qr: "https://raw.githubusercontent.com/crazervazy/discord-payment-app/main/qr/Upi.png.jpg"
+  usdtpoly: "https://raw.githubusercontent.com/crazervazy/discord-app-payment/main/qr/Usdtpoly.png.jpg",
+  usdtbep20: "https://raw.githubusercontent.com/crazervazy/discord-app-payment/main/qr/Usdtbep20.png.jpg",
+  ltc: "https://raw.githubusercontent.com/crazervazy/discord-app-payment/main/qr/Ltc.png.jpg",
+  qr: "https://raw.githubusercontent.com/crazervazy/discord-app-payment/main/qr/Upi.png.png"
 };
 
 const commands = [
