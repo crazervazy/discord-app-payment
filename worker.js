@@ -24,10 +24,10 @@ const QR_IMAGES = {
 };
 
 const commands = [
-  { name: "usdtpoly", description: "Show Polygon USDT address and QR", integration_types: [0], contexts: [0] },
-  { name: "ltc", description: "Show Litecoin address and QR", integration_types: [0], contexts: [0] },
-  { name: "usdtbep20", description: "Show BEP20 USDT address and QR", integration_types: [0], contexts: [0] },
-  { name: "qr", description: "Show UPI ID and QR", integration_types: [0], contexts: [0] }
+  { name: "usdtpoly", description: "Show Polygon USDT address and QR", integration_types: [0, 1], contexts: [0, 1, 2] },
+  { name: "ltc", description: "Show Litecoin address and QR", integration_types: [0, 1], contexts: [0, 1, 2] },
+  { name: "usdtbep20", description: "Show BEP20 USDT address and QR", integration_types: [0, 1], contexts: [0, 1, 2] },
+  { name: "qr", description: "Show UPI ID and QR", integration_types: [0, 1], contexts: [0, 1, 2] }
 ];
 
 function hexToBytes(hex) {
