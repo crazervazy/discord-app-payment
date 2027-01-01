@@ -1,4 +1,4 @@
 
-name = "discord-payment-app"
+name = "discord-app-payment"
 main = "worker.js"
 compatibility_date = "2027-01-01"
