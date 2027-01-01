@@ -155,16 +155,14 @@ export default {
     }
 
     return response({
-      type: 4,
-      data: {
-        embeds: [{
-          title: wallet.label,
-          description: wallet.address,
-          image: {
-            url: qrUrl
-          }
-        }]
+  type: 4,
+  data: {
+    content: `**${wallet.label}**\n\`\`\`\n${wallet.address}\n\`\`\``,
+    embeds: [{
+      title: `${wallet.label} PAYMENT QR`,
+      image: {
+        url: qrUrl
       }
-    });
+    }]
   }
-};
+});
